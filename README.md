@@ -4,11 +4,20 @@ A simulated analytics project for content moderation operations, combining an in
 
 > **Portfolio project — all figures are simulated.** This repository does not contain real moderation content, personal data or proprietary company information.
 
+[![Status](https://img.shields.io/badge/status-portfolio%20case%20study-blue)](#project-status)
+[![Focus](https://img.shields.io/badge/focus-content%20moderation%20analytics%20%7C%20risk%20%7C%20governance-green)](#what-this-project-demonstrates)
+[![Technologies](https://img.shields.io/badge/technologies-power%20bi%20%7C%20dax%20%7C%20javascript%20%7C%20csv-orange)](#technologies-and-tools)
+[![Data](https://img.shields.io/badge/data-synthetic%20%7C%20privacy--safe-purple)](#data-and-privacy)
+
+Portuguese version: [Português](README.pt-BR.md)
+
 ## Why this project exists
 
 Content moderation is not only a classification problem. It is also an operational system that must balance throughput, cost, reviewer agreement, escalation capacity, policy risk and taxonomy quality.
 
 This project demonstrates how to turn those dimensions into an explainable, reusable analytics workflow suitable for BI, AI engineering and governance-oriented portfolios.
+
+![Operations Overview dashboard](screens/1_Operations_Overview.jpg)
 
 ## Main capabilities
 
@@ -98,6 +107,8 @@ The dashboard contains five sections:
 
 The dark interface follows a control-room visual language: graphite background, black analytical panels, light KPI cards, purple navigation and severity colors for risk communication.
 
+![Throughput and Cost dashboard](screens/2_Throughput_and_Cost.jpg)
+
 ## Use the datasets in Power BI
 
 1. Download or clone the repository.
@@ -128,6 +139,8 @@ Missed severe cases / sensitive-content cases
 
 where sensitive content means `High` or `Critical` severity, and a missed case is an expected violation that was finalized as `No Violation`.
 
+![Taxonomy Gaps dashboard](screens/4_Taxonomy_Gaps.jpg)
+
 ## Data and privacy
 
 All values are simulated for portfolio purposes. The project does not expose the content of moderated items. Override examples contain only synthetic identifiers, shortened hashes and labels.
@@ -148,3 +161,9 @@ Do not connect this demo directly to production moderation data without adding a
 ## License
 
 This project is released under the MIT License. See `LICENSE`.
+
+## Author
+
+Bruno P. Brito
+
+Data generalist focused on analytics engineering, data governance, Power BI, semantic modelling, data quality and decision-support solutions.
