@@ -1,0 +1,5 @@
+﻿metric_id,metric,value,unit,period,source_note
+TA001,Clusters analysed,34,clusters,Simulated snapshot,HTML panel 5
+TA002,Ambiguous clusters,6,clusters,Simulated snapshot,HTML panel 5
+TA003,Weighted purity,0.71,index,Simulated snapshot,HTML panel 5
+TA004,Noise share,21.8,%,Simulated snapshot,HTML panel 5

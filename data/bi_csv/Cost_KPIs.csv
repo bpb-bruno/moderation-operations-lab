@@ -1,0 +1,7 @@
+﻿metric_id,metric,value,unit,period,source_note
+CO001,Median handling,38,seconds,Simulated snapshot,HTML panel 2
+CO002,Items per hour,77,items/hour,Simulated snapshot,HTML panel 2
+CO003,Cost per decision,0.0091,US$,Simulated snapshot,HTML panel 2
+CO004,Cost per correct decision,0.0097,US$,Simulated snapshot,HTML panel 2
+CO005,Total cost in window,219.4,US$,10-week simulated window,HTML panel 2
+CO006,Extrapolated error rate,5.8,%,QA sample,HTML panel 2

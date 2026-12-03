@@ -1,0 +1,7 @@
+﻿cluster_id,recommendation
+C09,Separate intent to demean from targeted abuse before merging; vocabulary overlaps but policy does not.
+C04,"Split medical misinformation from political persuasion by claim type, not by topic."
+C12,Add an explicit sub-category for political attacks; they currently land in harassment by default.
+C17,Keep sexual content and harassment separate and add examples to the guideline.
+C21,Define the threshold that separates profanity from harassment.
+C26,"Keep self-harm distinct; the overlap is vocabulary, not concept."

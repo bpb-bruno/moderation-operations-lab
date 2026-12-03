@@ -1,0 +1,10 @@
+﻿category,severity,observed_agreement_pct,cohens_kappa,override_rate_pct,weighted_error
+Spam,low,95.6,0.83,1.9,2
+Profanity,low,94.1,0.79,2.4,3
+Self harm,critical,93.8,0.72,3.1,9
+Violence threat,critical,92.9,0.7,3.8,18
+Sexual content,high,92.1,0.67,4.2,22
+Harassment,high,91.4,0.66,4.6,43
+Hate,critical,88.6,0.55,7.4,148
+Medical misinformation,medium,88.1,0.5,8.1,96
+Political persuasion,medium,87.3,0.45,8.9,71

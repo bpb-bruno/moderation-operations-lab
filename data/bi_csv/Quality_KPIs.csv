@@ -1,0 +1,6 @@
+﻿metric_id,metric,value,unit,period,source_note
+QU001,Observed agreement,91.2,%,QA sample,HTML panel 3
+QU002,Cohen's kappa weighted,0.64,index,QA sample,HTML panel 3
+QU003,Krippendorff's alpha,0.62,index,QA sample,HTML panel 3
+QU004,QA override rate,5.8,%,QA sample,HTML panel 3
+QU005,Severity weighted error,412,weighted errors,QA sample,HTML panel 3

@@ -1,0 +1,19 @@
+﻿sheet,field,description,data_type,role
+Overview_KPIs,metric_id,Unique metric identifier.,text,key
+Overview_KPIs,metric,Business metric name.,text,attribute
+Overview_KPIs,value,Metric value; interpret using unit.,decimal,measure
+Weekly_Throughput,week,Week label in the simulated window.,text,dimension
+Weekly_Throughput,items_decided,Items decided during the week.,integer,measure
+Escalation_Category,category,Moderation category.,text,dimension
+Escalation_Category,escalation_rate_pct,Share sent for senior review.,decimal,measure
+Escalation_Category,severity,Simulated severity classification.,text,attribute
+Pressure_Points,disagreement_rate_pct,Share of disagreement in the category.,decimal,measure
+Handling_Time,median_handling_seconds,Median handling time per decision.,integer,measure
+Efficiency_Frontier,items_per_hour,Throughput by category.,decimal,measure
+Efficiency_Frontier,cost_per_correct_decision_usd,Estimated cost per correct decision.,decimal,measure
+Agreement_Category,cohens_kappa,Weighted Cohen's kappa.,decimal,measure
+Agreement_Category,weighted_error,Error weighted by severity.,integer,measure
+Missed_Severe_Weekly,missed_severe_rate_pct,Severe cases not identified.,decimal,measure
+Cluster_Purity,purity,Purity of a cluster.,decimal,measure
+Ambiguous_Clusters,items,Items assigned to the cluster.,integer,measure
+Taxonomy_Changes,recommendation,Suggested taxonomy action.,text,narrative

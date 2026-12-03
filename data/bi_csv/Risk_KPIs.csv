@@ -1,0 +1,5 @@
+﻿metric_id,metric,value,unit,period,source_note
+RI001,Missed severe rate,6.9,%,Simulated snapshot,HTML panel 4
+RI002,Overrides high and critical,78,overrides,Simulated snapshot,HTML panel 4
+RI003,Escalation by policy,41,%,Simulated snapshot,HTML panel 4
+RI004,Target missed severe rate,6,%,Target,HTML panel 4

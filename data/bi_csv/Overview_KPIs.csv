@@ -1,0 +1,5 @@
+﻿metric_id,metric,value,unit,period,source_note
+OV001,Items decided,12000,items,10-week simulated window,HTML panel 1
+OV002,Backlog,0,items,Current simulated snapshot,HTML panel 1
+OV003,SLA breach rate,11.3,%,10-week simulated window,HTML panel 1
+OV004,Escalation rate,8.6,%,10-week simulated window,HTML panel 1

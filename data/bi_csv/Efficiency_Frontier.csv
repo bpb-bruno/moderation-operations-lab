@@ -1,0 +1,10 @@
+﻿category,items_per_hour,cost_per_correct_decision_usd,severity
+Political persuasion,30.5,0.0252,medium
+Medical misinformation,34.3,0.0223,medium
+Hate,37.5,0.0202,critical
+Violence threat,40.9,0.0179,critical
+Self harm,42.9,0.0169,critical
+Harassment,46.2,0.0159,high
+Sexual content,50,0.0146,high
+Spam,138.5,0.0051,low
+Profanity,163.6,0.0044,low

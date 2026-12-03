@@ -1,0 +1,10 @@
+﻿category,escalation_rate_pct,severity
+Hate,14.2,critical
+Political persuasion,13.5,medium
+Medical misinformation,12.8,medium
+Self harm,10.4,critical
+Violence threat,9.6,critical
+Harassment,8.9,high
+Sexual content,8.1,high
+Profanity,3.1,low
+Spam,2.2,low

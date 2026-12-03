@@ -1,0 +1,134 @@
+/*
+  Moderation Operations Lab
+  Sensitive-content moderation measures for Power BI
+
+  Expected fact table: ModerationDecisions
+  Expected columns:
+    DecisionID
+    DecisionDate
+    Severity                 -- Low, Medium, High, Critical
+    ExpectedDecision        -- Violation, No Violation
+    FinalDecision            -- Violation, No Violation
+    IsEscalated              -- TRUE/FALSE or 1/0
+    IsOverride               -- TRUE/FALSE or 1/0
+    HandlingSeconds          -- numeric duration in seconds
+    SeverityWeight           -- optional numeric weight; use the fallback mapping below when absent
+
+  Rename the table and columns if your model uses different names.
+*/
+
+Total Decisions =
+COUNTROWS ( 'ModerationDecisions' )
+
+Sensitive Content Decisions =
+CALCULATE (
+    [Total Decisions],
+    KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } )
+)
+
+Missed Sensitive Content Decisions =
+CALCULATE (
+    [Total Decisions],
+    KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } ),
+    KEEPFILTERS ( 'ModerationDecisions'[ExpectedDecision] = "Violation" ),
+    KEEPFILTERS ( 'ModerationDecisions'[FinalDecision] = "No Violation" )
+)
+
+Missed Severe Content Rate =
+DIVIDE (
+    [Missed Sensitive Content Decisions],
+    [Sensitive Content Decisions],
+    0
+)
+
+Sensitive Escalation Rate =
+VAR SensitiveDecisions =
+    CALCULATE (
+        [Total Decisions],
+        KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } )
+    )
+VAR SensitiveEscalations =
+    CALCULATE (
+        [Total Decisions],
+        KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } ),
+        KEEPFILTERS ( 'ModerationDecisions'[IsEscalated] = TRUE () )
+    )
+RETURN
+    DIVIDE ( SensitiveEscalations, SensitiveDecisions, 0 )
+
+Sensitive Override Rate =
+VAR SensitiveDecisions =
+    CALCULATE (
+        [Total Decisions],
+        KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } )
+    )
+VAR SensitiveOverrides =
+    CALCULATE (
+        [Total Decisions],
+        KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } ),
+        KEEPFILTERS ( 'ModerationDecisions'[IsOverride] = TRUE () )
+    )
+RETURN
+    DIVIDE ( SensitiveOverrides, SensitiveDecisions, 0 )
+
+Average Sensitive Handling Time (s) =
+CALCULATE (
+    AVERAGE ( 'ModerationDecisions'[HandlingSeconds] ),
+    KEEPFILTERS ( 'ModerationDecisions'[Severity] IN { "High", "Critical" } )
+)
+
+Severity Weighted Error =
+SUMX (
+    FILTER (
+        'ModerationDecisions',
+        'ModerationDecisions'[ExpectedDecision] <> 'ModerationDecisions'[FinalDecision]
+    ),
+    VAR SeverityWeight =
+        SWITCH (
+            'ModerationDecisions'[Severity],
+            "Critical", 5,
+            "High", 3,
+            "Medium", 2,
+            "Low", 1,
+            0
+        )
+    RETURN
+        SeverityWeight
+)
+
+Severe Missed Content Target =
+0.06
+
+Severe Missed Content Target Gap =
+[Missed Severe Content Rate] - [Severe Missed Content Target]
+
+Severe Missed Content Status =
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Missed Severe Content Rate] ), "No data",
+    [Missed Severe Content Rate] <= [Severe Missed Content Target], "Within target",
+    [Missed Severe Content Rate] <= [Severe Missed Content Target] + 0.01, "Watch",
+    "Above target"
+)
+
+Sensitive Content KPI Label =
+FORMAT ( [Missed Severe Content Rate], "0.0%" )
+    & " | "
+    & [Severe Missed Content Status]
+
+/*
+  Recommended formatting:
+    - Missed Severe Content Rate: Percentage, 1 decimal place
+    - Sensitive Escalation Rate: Percentage, 1 decimal place
+    - Sensitive Override Rate: Percentage, 1 decimal place
+    - Average Sensitive Handling Time (s): Decimal number, 1 decimal place
+    - Severity Weighted Error: Whole number
+
+  Recommended visual:
+    Card: Missed Severe Content Rate
+    Card: Sensitive Escalation Rate
+    Card: Sensitive Override Rate
+    Line chart: DecisionDate by Missed Severe Content Rate
+    Bar chart: Category by Severity Weighted Error
+    Slicer: Severity, DecisionDate, FinalDecision
+*/

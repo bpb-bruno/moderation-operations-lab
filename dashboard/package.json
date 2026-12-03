@@ -1,0 +1,12 @@
+{
+  "name": "moderation-operations-lab-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static simulated content moderation operations dashboard",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

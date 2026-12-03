@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moderation Operations Lab — Dashboard</title>
+<style>
+  :root{
+    --bg:#777777; --shell:#202020; --card:#f4f4f4; --panel:#050505; --ink:#f6f6f6;
+    --muted:#b7b7b7; --line:#565656; --accent:#9b78e8; --accent-2:#4da3ff;
+    --critical:#b93855; --high:#ff8a46; --medium:#d2ae00; --low:#18a957;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:20; background:var(--shell);
+    border-bottom:3px solid #5e5e5e;
+  }
+  .bar{max-width:1240px;margin:0 auto;padding:12px 22px 8px;display:flex;align-items:center;gap:14px}
+  .mark{flex:none;width:42px;height:42px;display:block}
+  .titles{min-width:0}
+  .titles h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .titles p{font-size:11px;color:#c9c9c9;margin:1px 0 0}
+  .badge{
+    margin-left:auto; flex:none; font-size:11px; font-weight:650; letter-spacing:.06em;
+    text-transform:uppercase; color:#5d2b34; background:#f3a4b5;
+    border:1px solid #f6c4cf; border-radius:999px; padding:6px 13px; white-space:nowrap;
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{max-width:1240px;margin:0 auto;padding:0 22px;display:flex;gap:28px;overflow-x:auto}
+  .tabs::-webkit-scrollbar{height:0}
+  .tab{
+    appearance:none;border:0;background:none;cursor:pointer;
+    font:inherit;font-size:12px;color:#f0f0f0;
+    padding:10px 4px 11px;border-bottom:3px solid transparent;white-space:nowrap;
+  }
+  .tab:hover{color:#fff}
+  .tab[aria-selected="true"]{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
+
+  /* ---------- layout ---------- */
+  main{max-width:1240px;margin:0 auto;padding:4px 22px 30px}
+  .panel[hidden]{display:none}
+  .panel{opacity:1;transition:opacity 150ms ease}
+  .panel.fade{opacity:0}
+  @media (prefers-reduced-motion:reduce){.panel{transition:none}}
+
+  .eyebrow{
+    font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;
+    color:#d0d0d0;margin:0 0 8px;
+  }
+  h2{font-size:20px;line-height:1.22;letter-spacing:-.02em;margin:0 0 9px;font-weight:700;max-width:44ch}
+  .rule{
+    border-left:3px solid var(--accent); padding:2px 0 2px 14px;
+    color:#d0d0d0; font-size:12px; max-width:78ch; margin:0 0 14px;
+  }
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}
+  .kpi{background:var(--card);border:1px solid #d8d8d8;border-radius:6px;padding:8px 11px;color:#252525;min-height:58px}
+  .kpi dt{font-size:10px;color:#666;margin:0 0 2px;letter-spacing:.02em}
+  .kpi dd{margin:0;font-size:24px;font-weight:700;letter-spacing:-.025em}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+  .card{background:var(--panel);border:1px solid #eeeeee;border-radius:5px;padding:12px 14px 10px;margin:0 0 10px;box-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .grid .card{margin:0}
+  .card h3{font-size:12px;font-weight:700;margin:0 0 3px;text-align:center;color:#fff}
+  .card .sub{font-size:10px;color:#bcbcbc;margin:0 0 8px;text-align:center}
+  figure{margin:0}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    text-align:left;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;
+    color:#c6c6c6;padding:0 10px 9px 0;border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 10px 9px 0;border-bottom:1px solid #303030;color:#eee}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.03em;
+    padding:2px 8px;border-radius:999px;border:1px solid currentColor;
+  }
+  .s-critical{color:var(--critical)}
+  .s-high{color:var(--high)}
+  .s-medium{color:var(--medium)}
+  .s-low{color:var(--low)}
+
+  .note{
+    background:#292929;border:1px solid var(--line);border-radius:6px;
+    padding:14px 16px;font-size:13px;color:var(--muted);margin:0 0 14px;
+  }
+  .note strong{color:#fff;font-weight:650}
+
+  ul.changes{margin:0;padding-left:18px;font-size:13.5px}
+  ul.changes li{margin:0 0 7px}
+
+  footer{border-top:1px solid var(--line);padding:18px 22px 24px;background:#242424}
+  footer div{max-width:1240px;margin:0 auto;font-size:12px;color:#c0c0c0}
+  footer p{margin:0 0 6px;max-width:96ch}
+  footer a{color:var(--muted)}
+
+  .filter-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0 0 11px}
+  .filter-strip span{display:flex;align-items:center;justify-content:center;min-height:30px;background:#2a2a2a;border:1px solid #555;color:#efefef;font-size:10px}
+  .filter-strip span.active{background:#bdbdbd;color:#2b2b2b}
+  .segment-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 0 11px}
+  .segment-strip span{padding:7px;text-align:center;background:#2b2b2b;border:1px solid #666;color:#eee;font-size:10px}
+  .segment-strip span.active{background:#bdbdbd;color:#252525}
+  .panel-1-title{display:none}
+  #panel-1 > .rule{display:none}
+
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .filter-strip{grid-template-columns:repeat(3,1fr)}
+    h2{font-size:22px}
+  }
+  @media (max-width:520px){
+    .bar{padding:12px 16px;flex-wrap:wrap}
+    .badge{margin-left:0;order:3}
+    .tabs,main{padding-left:16px;padding-right:16px}
+    .kpis{grid-template-columns:1fr}
+    .kpi dd{font-size:22px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <svg class="mark" viewBox="0 0 42 42" aria-hidden="true">
+      <g transform="translate(21 21)" fill="#f0f0f0">
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(0)" opacity=".95"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(30)" opacity=".85"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(60)" opacity=".75"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(90)" opacity=".65"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(120)" opacity=".55"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(150)" opacity=".45"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(180)" opacity=".38"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(210)" opacity=".32"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(240)" opacity=".28"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(270)" opacity=".24"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(300)" opacity=".2"/>
+        <rect x="-2" y="-20" width="4" height="12" rx="2" transform="rotate(330)" opacity=".16"/>
+      </g>
+    </svg>
+    <div class="titles">
+      <h1>Moderation Operations Lab</h1>
+      <p>Annotation reliability, cost and taxonomy audit</p>
+    </div>
+    <span class="badge">Simulated data · seed 42</span>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">Operations Overview</button>
+    <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false">Throughput and Cost</button>
+    <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false">Quality and Agreement</button>
+    <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false">Sensitive Content and Risk</button>
+    <button class="tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false">Taxonomy Gaps</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PANEL 1 ============ -->
+<section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+  <p class="eyebrow panel-1-title">Operations overview</p>
+  <h2 class="panel-1-title">Is the queue under control right now?</h2>
+  <p class="rule">If SLA breach and escalation rise together, the constraint is review capacity. If only breach rises, the constraint is throughput.</p>
+
+  <div class="filter-strip" aria-label="Category filters">
+    <span class="active">C02</span><span>C09</span><span>C17</span><span>C21</span><span>C27</span>
+    <span>C04</span><span>C12</span><span>C18</span><span>C26</span><span>C31</span>
+  </div>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>Items decided</dt><dd class="num">12 Mil</dd></div>
+    <div class="kpi"><dt>Escalation rate</dt><dd class="num">8.6%</dd></div>
+    <div class="kpi"><dt>Median handling</dt><dd class="num">38 s</dd></div>
+    <div class="kpi"><dt>SLA breach rate</dt><dd class="num">11.3%</dd></div>
+  </dl>
+
+  <div class="segment-strip" aria-label="Operational segments">
+    <span>C0001</span><span>C0003</span><span>C0005</span>
+    <span>C0002</span><span class="active">C0004</span><span>C0006</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Escalation rate by category</h3>
+      <p class="sub">Share of items sent for senior review, sorted descending.</p>
+      <figure id="fig-esc"></figure>
+      <figcaption class="vh">Horizontal bar chart: hate 14.2 percent, political persuasion 13.5, medical misinformation 12.8, self harm 10.4, violence threat 9.6, harassment 8.9, sexual content 8.1, profanity 3.1, spam 2.2.</figcaption>
+    </div>
+    <div class="card">
+      <h3>Items decided per week</h3>
+      <p class="sub">Volume processed across the ten-week window.</p>
+      <figure id="fig-weekly"></figure>
+      <figcaption class="vh">Line chart: weekly items decided ranging from 1,040 in week 1 to 1,250 in week 10, peaking at 1,280 in week 8.</figcaption>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pressure points</h3>
+    <p class="sub">Top categories where escalation and disagreement overlap.</p>
+    <div class="grid" style="margin:0">
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Severity</th><th class="num">Escalation</th><th class="num">Disagreement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hate</td><td><span class="pill s-critical">critical</span></td><td class="num">14.2%</td><td class="num">11.9%</td></tr>
+          <tr><td>Political persuasion</td><td><span class="pill s-medium">medium</span></td><td class="num">13.5%</td><td class="num">12.4%</td></tr>
+          <tr><td>Medical misinfo</td><td><span class="pill s-medium">medium</span></td><td class="num">12.8%</td><td class="num">11.6%</td></tr>
+          <tr><td>Self harm</td><td><span class="pill s-critical">critical</span></td><td class="num">10.4%</td><td class="num">9.1%</td></tr>
+          <tr><td>Violence threat</td><td><span class="pill s-critical">critical</span></td><td class="num">9.6%</td><td class="num">8.4%</td></tr>
+        </tbody>
+      </table>
+      <figcaption class="vh" style="margin-bottom:8px">Table of the five categories with the highest escalation rates.</figcaption>
+    </div>
+    <div class="note" style="margin:0;align-self:stretch"><strong>Operational readout</strong><br>Escalation is concentrated in high-harm categories. The queue remains controllable, but agreement gaps in hate, medical misinformation and political persuasion require policy clarification.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 2 ============ -->
+<section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+  <p class="eyebrow">Throughput and cost</p>
+  <h2>What does a decision cost, and where is the time going?</h2>
+  <p class="rule">A category with high throughput and high cost per correct decision is being processed fast and badly.</p>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>Median handling</dt><dd class="num">38 s</dd></div>
+    <div class="kpi"><dt>Items per hour</dt><dd class="num">77</dd></div>
+    <div class="kpi"><dt>Cost per decision</dt><dd class="num">$0.0091</dd></div>
+    <div class="kpi"><dt>Cost per correct decision</dt><dd class="num">$0.0097</dd></div>
+  </dl>
+
+  <div class="card">
+    <h3>Median handling time by category</h3>
+    <p class="sub">Seconds per decision. The dashed line is the overall mean at 47 seconds.</p>
+    <figure id="fig-time"></figure>
+    <figcaption class="vh">Bar chart of median handling seconds: political persuasion 118, medical misinformation 105, hate 96, violence threat 88, self harm 84, harassment 78, sexual content 72, spam 26, profanity 22.</figcaption>
+  </div>
+
+  <div class="card">
+    <h3>Efficiency frontier</h3>
+    <p class="sub">Throughput against cost per correct decision. Dot colour encodes severity.</p>
+    <figure id="fig-scatter"></figure>
+    <figcaption class="vh">Scatter plot: political persuasion 30.5 items per hour at 0.0252 dollars per correct decision, rising to profanity at 163.6 items per hour and 0.0044 dollars.</figcaption>
+  </div>
+
+  <div class="note">
+    <strong>Total cost in the window: $219.40</strong> — cost per correct decision uses an extrapolated error rate of 5.8% from the QA sample, not observed errors across all items.
+  </div>
+</section>
+
+<!-- ============ PANEL 3 ============ -->
+<section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+  <p class="eyebrow">Quality and agreement</p>
+  <h2>Can we trust the labels?</h2>
+  <p class="rule">α below 0.67 is a guideline failure, not an annotator failure. That category needs a rewritten policy, not retraining.</p>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>Observed agreement</dt><dd class="num">91.2%</dd></div>
+    <div class="kpi"><dt>Cohen's κ (weighted)</dt><dd class="num">0.64</dd></div>
+    <div class="kpi"><dt>Krippendorff's α</dt><dd class="num">0.62</dd></div>
+    <div class="kpi"><dt>QA override rate</dt><dd class="num">5.8%</dd></div>
+  </dl>
+
+  <div class="card">
+    <h3>Krippendorff's α by category</h3>
+    <p class="sub">Reference lines at 0.67 (tentative) and 0.80 (definitive).</p>
+    <figure id="fig-alpha"></figure>
+    <figcaption class="vh">Bar chart: spam 0.86, profanity 0.81, self harm 0.74, violence threat 0.72, sexual content 0.69, harassment 0.68, hate 0.58, medical misinformation 0.52, political persuasion 0.47. Three categories fall below the 0.67 threshold.</figcaption>
+  </div>
+
+  <div class="card">
+    <h3>Override rate and weighted error by category</h3>
+    <p class="sub">Observed agreement is raw; kappa corrects for chance. A wide gap signals class imbalance.</p>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Severity</th><th class="num">Observed</th><th class="num">Cohen's κ</th><th class="num">Override</th><th class="num">Weighted error</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spam</td><td><span class="pill s-low">low</span></td><td class="num">95.6%</td><td class="num">0.83</td><td class="num">1.9%</td><td class="num">2</td></tr>
+        <tr><td>Profanity</td><td><span class="pill s-low">low</span></td><td class="num">94.1%</td><td class="num">0.79</td><td class="num">2.4%</td><td class="num">3</td></tr>
+        <tr><td>Self harm</td><td><span class="pill s-critical">critical</span></td><td class="num">93.8%</td><td class="num">0.72</td><td class="num">3.1%</td><td class="num">9</td></tr>
+        <tr><td>Violence threat</td><td><span class="pill s-critical">critical</span></td><td class="num">92.9%</td><td class="num">0.70</td><td class="num">3.8%</td><td class="num">18</td></tr>
+        <tr><td>Sexual content</td><td><span class="pill s-high">high</span></td><td class="num">92.1%</td><td class="num">0.67</td><td class="num">4.2%</td><td class="num">22</td></tr>
+        <tr><td>Harassment</td><td><span class="pill s-high">high</span></td><td class="num">91.4%</td><td class="num">0.66</td><td class="num">4.6%</td><td class="num">43</td></tr>
+        <tr><td>Hate</td><td><span class="pill s-critical">critical</span></td><td class="num">88.6%</td><td class="num">0.55</td><td class="num">7.4%</td><td class="num">148</td></tr>
+        <tr><td>Medical misinfo</td><td><span class="pill s-medium">medium</span></td><td class="num">88.1%</td><td class="num">0.50</td><td class="num">8.1%</td><td class="num">96</td></tr>
+        <tr><td>Political persuasion</td><td><span class="pill s-medium">medium</span></td><td class="num">87.3%</td><td class="num">0.45</td><td class="num">8.9%</td><td class="num">71</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Severity weighted error = 412</strong> — errors weighted by harm. A profanity miss and a credible threat miss are not the same event.
+  </div>
+</section>
+
+<!-- ============ PANEL 4 ============ -->
+<section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+  <p class="eyebrow">Sensitive content and risk</p>
+  <h2>What harm is reaching production?</h2>
+  <p class="rule">This page has no positive-framing visual. It exists to show failures, and the target for missed severe rate is a stated number, never zero.</p>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>Missed severe rate</dt><dd class="num">6.9%</dd></div>
+    <div class="kpi"><dt>Overrides, high and critical</dt><dd class="num">78</dd></div>
+    <div class="kpi"><dt>Escalation by policy</dt><dd class="num">41%</dd></div>
+    <div class="kpi"><dt>Target, missed severe</dt><dd class="num">6.0%</dd></div>
+  </dl>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Severity weighted error by category</h3>
+      <p class="sub">Errors weighted by harm, not by count.</p>
+      <figure id="fig-swe"></figure>
+      <figcaption class="vh">Bar chart: hate 148, medical misinformation 96, political persuasion 71, harassment 43, sexual content 22, violence threat 18, self harm 9, profanity 3, spam 2.</figcaption>
+    </div>
+    <div class="card">
+      <h3>Missed severe rate per week</h3>
+      <p class="sub">Trend against a stated target of 6%.</p>
+      <figure id="fig-missed"></figure>
+      <figcaption class="vh">Line chart: missed severe rate declining from 8.2 percent in week 1 to 6.1 percent in week 10, with a target line at 6 percent.</figcaption>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Override log — high and critical only</h3>
+    <p class="sub">Content is never displayed. Only identifiers and labels.</p>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Hash</th><th>Original</th><th>Final</th><th>Annotator</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>IT000184</td><td>a91f…</td><td>no violation</td><td>violation</td><td>AN004</td></tr>
+        <tr><td>IT001372</td><td>7c04…</td><td>violation</td><td>no violation</td><td>AN011</td></tr>
+        <tr><td>IT002905</td><td>3be1…</td><td>no violation</td><td>violation</td><td>AN007</td></tr>
+        <tr><td>IT004418</td><td>f2d9…</td><td>no violation</td><td>violation</td><td>AN002</td></tr>
+        <tr><td>IT005677</td><td>8ac3…</td><td>violation</td><td>no violation</td><td>AN013</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PANEL 5 ============ -->
+<section class="panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+  <p class="eyebrow">Taxonomy gaps</p>
+  <h2>Which categories cannot be told apart?</h2>
+  <p class="rule">Low purity can mean bad clustering or an ambiguous taxonomy. The second case is the finding: the two dominant categories are candidates for merger or redefinition.</p>
+
+  <dl class="kpis">
+    <div class="kpi"><dt>Clusters analysed</dt><dd class="num">34</dd></div>
+    <div class="kpi"><dt>Ambiguous clusters</dt><dd class="num">6</dd></div>
+    <div class="kpi"><dt>Weighted purity</dt><dd class="num">0.71</dd></div>
+    <div class="kpi"><dt>Noise share</dt><dd class="num">21.8%</dd></div>
+  </dl>
+
+  <div class="card">
+    <h3>Purity of the ten weakest clusters</h3>
+    <p class="sub">Ascending. The dashed line is the 0.60 ambiguity threshold.</p>
+    <figure id="fig-purity"></figure>
+    <figcaption class="vh">Horizontal bar chart of cluster purity from 0.38 for cluster C09 to 0.72 for C27.</figcaption>
+  </div>
+
+  <div class="card">
+    <h3>Ambiguous clusters and their dominant categories</h3>
+    <p class="sub">This is the actionable output. Everything else measures the operation; this changes the policy.</p>
+    <table>
+      <thead>
+        <tr><th>Cluster</th><th class="num">Items</th><th class="num">Purity</th><th>Dominant A</th><th>Dominant B</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>C09</td><td class="num">412</td><td class="num">0.38</td><td>Hate 38%</td><td>Harassment 36%</td></tr>
+        <tr><td>C04</td><td class="num">388</td><td class="num">0.41</td><td>Medical misinfo 41%</td><td>Political persuasion 33%</td></tr>
+        <tr><td>C12</td><td class="num">341</td><td class="num">0.44</td><td>Political persuasion 44%</td><td>Harassment 27%</td></tr>
+        <tr><td>C17</td><td class="num">296</td><td class="num">0.46</td><td>Sexual content 46%</td><td>Harassment 29%</td></tr>
+        <tr><td>C21</td><td class="num">274</td><td class="num">0.51</td><td>Profanity 51%</td><td>Harassment 24%</td></tr>
+        <tr><td>C26</td><td class="num">233</td><td class="num">0.54</td><td>Self harm 54%</td><td>Medical misinfo 22%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Proposed taxonomy changes</h3>
+    <ul class="changes">
+      <li><strong>C09</strong> — separate intent to demean from targeted abuse before merging; the vocabulary overlaps but the policy does not.</li>
+      <li><strong>C04</strong> — split medical misinformation from political persuasion by claim type, not by topic.</li>
+      <li><strong>C12</strong> — political attacks need an explicit sub-category; today they land in harassment by default.</li>
+      <li><strong>C17</strong> — sexual content and harassment overlap on vocabulary only; keep separate and add examples to the guideline.</li>
+      <li><strong>C21</strong> — profanity is being absorbed as harassment; define the threshold that separates them.</li>
+      <li><strong>C26</strong> — keep self-harm distinct; the overlap is vocabulary, not concept.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>
+    <p><strong>Simulated data.</strong> All figures are generated from the declared error model in <code>premises_report.json</code> — 12,000 items, 9 categories, 14 annotators, 10-week window. This is not real moderation data.</p>
+    <p>Metric definitions: docs/metric-dictionary.md · Dashboard spec: docs/dashboard-spec.md</p>
+    <p>Moderation Operations Lab — portfolio project</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var C = {
+    critical: "#b93855", high: "#ff8a46", medium: "#d2ae00", low: "#18a957",
+    accent: "#4da3ff", ink: "#f4f4f4", muted: "#b7b7b7", line: "#3d3d3d"
+  };
+
+  function el(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function text(svg, x, y, str, opts) {
+    opts = opts || {};
+    var t = el("text", {
+      x: x, y: y,
+      "font-size": opts.size || 11,
+      fill: opts.fill || C.muted,
+      "text-anchor": opts.anchor || "start",
+      "font-weight": opts.weight || 400
+    });
+    if (opts.rotate) t.setAttribute("transform", "rotate(" + opts.rotate + " " + x + " " + y + ")");
+    t.textContent = str;
+    svg.appendChild(t);
+    return t;
+  }
+  function mount(id, svg) {
+    var host = document.getElementById(id);
+    host.innerHTML = "";
+    var f = document.createElement("figure");
+    f.style.margin = "0";
+    f.appendChild(svg);
+    host.replaceWith(f);
+  }
+
+  /* ---------- horizontal bars ---------- */
+  function barH(id, data, opts) {
+    opts = opts || {};
+    var W = 620, rowH = 30, padTop = 8, padLeft = 150, padRight = 54;
+    var H = padTop + data.length * rowH + 10;
+    var max = opts.max || Math.max.apply(null, data.map(function (d) { return d.value; })) * 1.15;
+    var plotW = W - padLeft - padRight;
+
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    svg.setAttribute("aria-label", opts.aria || "");
+
+    data.forEach(function (d, i) {
+      var y = padTop + i * rowH;
+      var w = Math.max(1.5, (d.value / max) * plotW);
+      var g = el("g");
+      var ttl = el("title");
+      ttl.textContent = d.label + ": " + d.value + (opts.unit || "");
+      g.appendChild(ttl);
+
+      var lab = text(svg, padLeft - 10, y + 17, d.label, { anchor: "end", fill: C.ink, size: 11.5 });
+      var bar = el("rect", {
+        x: padLeft, y: y + 6, width: w, height: 16, rx: 3,
+        fill: d.color || C.accent
+      });
+      g.appendChild(bar);
+      svg.appendChild(lab);
+      svg.appendChild(g);
+      text(svg, padLeft + w + 8, y + 18, d.value.toFixed(opts.decimals != null ? opts.decimals : 1) + (opts.unit || ""),
+        { size: 11, fill: C.ink, weight: 600 });
+    });
+
+    if (opts.threshold != null) {
+      var x = padLeft + (opts.threshold / max) * plotW;
+      svg.appendChild(el("line", {
+        x1: x, y1: 2, x2: x, y2: H - 8,
+        stroke: C.muted, "stroke-width": 1, "stroke-dasharray": "3 3"
+      }));
+      text(svg, x + 5, 12, opts.thresholdLabel || "", { size: 10, fill: C.muted });
+    }
+    mount(id, svg);
+  }
+
+  /* ---------- vertical bars ---------- */
+  function barV(id, data, opts) {
+    opts = opts || {};
+    var W = 700, H = 340, padTop = 22, padBottom = 88, padLeft = 40, padRight = 14;
+    var plotH = H - padTop - padBottom;
+    var plotW = W - padLeft - padRight;
+    var max = opts.max || Math.max.apply(null, data.map(function (d) { return d.value; })) * 1.15;
+    var slot = plotW / data.length;
+    var bw = Math.min(46, slot * 0.6);
+
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    svg.setAttribute("aria-label", opts.aria || "");
+
+    // baseline
+    svg.appendChild(el("line", {
+      x1: padLeft, y1: padTop + plotH, x2: W - padRight, y2: padTop + plotH,
+      stroke: C.line, "stroke-width": 1
+    }));
+
+    (opts.refs || []).forEach(function (r) {
+      var y = padTop + plotH - (r.value / max) * plotH;
+      svg.appendChild(el("line", {
+        x1: padLeft, y1: y, x2: W - padRight, y2: y,
+        stroke: C.muted, "stroke-width": 1, "stroke-dasharray": "4 3"
+      }));
+      text(svg, W - padRight, y - 6, r.label, { anchor: "end", size: 10, fill: C.muted });
+    });
+
+    data.forEach(function (d, i) {
+      var x = padLeft + i * slot + (slot - bw) / 2;
+      var h = Math.max(2, (d.value / max) * plotH);
+      var g = el("g");
+      var ttl = el("title");
+      ttl.textContent = d.label + ": " + d.value + (opts.unit || "");
+      g.appendChild(ttl);
+      g.appendChild(el("rect", {
+        x: x, y: padTop + plotH - h, width: bw, height: h, rx: 3,
+        fill: d.color || C.accent
+      }));
+      svg.appendChild(g);
+
+      text(svg, x + bw / 2, padTop + plotH - h - 6, String(d.value),
+        { anchor: "middle", size: 10.5, fill: C.ink, weight: 600 });
+      text(svg, x + bw / 2, padTop + plotH + 16, d.label,
+        { anchor: "end", size: 10.5, rotate: -38, fill: C.muted });
+    });
+
+    mount(id, svg);
+  }
+
+  /* ---------- line ---------- */
+  function lineChart(id, values, labels, opts) {
+    opts = opts || {};
+    var W = 700, H = 260, padTop = 24, padBottom = 34, padLeft = 44, padRight = 16;
+    var plotW = W - padLeft - padRight, plotH = H - padTop - padBottom;
+    var max = opts.max || Math.max.apply(null, values) * 1.1;
+    var min = opts.min != null ? opts.min : 0;
+    var span = max - min || 1;
+
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    svg.setAttribute("aria-label", opts.aria || "");
+
+    [0, 0.5, 1].forEach(function (f) {
+      var y = padTop + plotH - f * plotH;
+      svg.appendChild(el("line", {
+        x1: padLeft, y1: y, x2: W - padRight, y2: y,
+        stroke: C.line, "stroke-width": 1
+      }));
+      text(svg, padLeft - 8, y + 4, String(Math.round(min + f * span)), { anchor: "end", size: 10 });
+    });
+
+    if (opts.target != null) {
+      var ty = padTop + plotH - ((opts.target - min) / span) * plotH;
+      svg.appendChild(el("line", {
+        x1: padLeft, y1: ty, x2: W - padRight, y2: ty,
+        stroke: C.muted, "stroke-width": 1, "stroke-dasharray": "4 3"
+      }));
+      text(svg, W - padRight, ty - 6, opts.targetLabel, { anchor: "end", size: 10 });
+    }
+
+    var pts = values.map(function (v, i) {
+      var x = padLeft + (i / (values.length - 1)) * plotW;
+      var y = padTop + plotH - ((v - min) / span) * plotH;
+      return [x, y];
+    });
+
+    var area = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    area += " L" + pts[pts.length - 1][0] + " " + (padTop + plotH) +
+            " L" + pts[0][0] + " " + (padTop + plotH) + " Z";
+    svg.appendChild(el("path", { d: area, fill: C.accent, opacity: 0.08 }));
+
+    svg.appendChild(el("path", {
+      d: pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" "),
+      fill: "none", stroke: C.accent, "stroke-width": 2, "stroke-linejoin": "round"
+    }));
+
+    pts.forEach(function (p, i) {
+      var g = el("g");
+      var ttl = el("title");
+      ttl.textContent = labels[i] + ": " + values[i] + (opts.unit || "");
+      g.appendChild(ttl);
+      g.appendChild(el("circle", { cx: p[0], cy: p[1], r: 3.5, fill: C.accent, stroke: "#fff", "stroke-width": 1.5 }));
+      svg.appendChild(g);
+      if (i % 2 === 0 || i === values.length - 1) {
+        text(svg, p[0], padTop + plotH + 18, labels[i], { anchor: "middle", size: 10 });
+      }
+    });
+
+    mount(id, svg);
+  }
+
+  /* ---------- scatter ---------- */
+  function scatter(id, points, opts) {
+    opts = opts || {};
+    var W = 700, H = 330, padTop = 18, padBottom = 42, padLeft = 56, padRight = 122;
+    var plotW = W - padLeft - padRight, plotH = H - padTop - padBottom;
+    var xMax = opts.xMax || 180, yMax = opts.yMax || 0.028;
+
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+    svg.setAttribute("aria-label", opts.aria || "");
+
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var y = padTop + plotH - f * plotH;
+      svg.appendChild(el("line", { x1: padLeft, y1: y, x2: padLeft + plotW, y2: y, stroke: C.line }));
+      text(svg, padLeft - 8, y + 4, (f * yMax).toFixed(4), { anchor: "end", size: 9.5 });
+      var x = padLeft + f * plotW;
+      svg.appendChild(el("line", { x1: x, y1: padTop, x2: x, y2: padTop + plotH, stroke: C.line }));
+      text(svg, x, padTop + plotH + 16, String(Math.round(f * xMax)), { anchor: "middle", size: 9.5 });
+    });
+
+    text(svg, padLeft + plotW / 2, H - 4, "Items per hour", { anchor: "middle", size: 10.5, fill: C.muted });
+    text(svg, 12, padTop + plotH / 2, "Cost per correct decision (US$)", {
+      anchor: "middle", size: 10.5, fill: C.muted, rotate: -90
+    });
+
+    points.forEach(function (p, i) {
+      var x = padLeft + (p.x / xMax) * plotW;
+      var y = padTop + plotH - (p.y / yMax) * plotH;
+      var g = el("g");
+      var ttl = el("title");
+      ttl.textContent = p.label + ": " + p.x + " items/hour, $" + p.y;
+      g.appendChild(ttl);
+      g.appendChild(el("circle", { cx: x, cy: y, r: 6, fill: C[p.sev], opacity: 0.85 }));
+      svg.appendChild(g);
+      var dy = i % 2 === 0 ? -8 : 15;
+      text(svg, x + 9, y + dy, p.label, { size: 9.5, fill: C.ink });
+    });
+
+    mount(id, svg);
+  }
+
+  /* ---------- data ---------- */
+  var weeks = ["W1","W2","W3","W4","W5","W6","W7","W8","W9","W10"];
+
+  lineChart("fig-weekly", [1040,1120,1180,1210,1240,1190,1260,1280,1230,1250], weeks, {
+    aria: "Weekly items decided.", unit: " items"
+  });
+
+  barH("fig-esc", [
+    { label: "Hate", value: 14.2, color: C.critical },
+    { label: "Political persuasion", value: 13.5, color: C.medium },
+    { label: "Medical misinfo", value: 12.8, color: C.medium },
+    { label: "Self harm", value: 10.4, color: C.critical },
+    { label: "Violence threat", value: 9.6, color: C.critical },
+    { label: "Harassment", value: 8.9, color: C.high },
+    { label: "Sexual content", value: 8.1, color: C.high },
+    { label: "Profanity", value: 3.1, color: C.low },
+    { label: "Spam", value: 2.2, color: C.low }
+  ], { unit: "%", aria: "Escalation rate by category, descending." });
+
+  barV("fig-time", [
+    { label: "Political persuasion", value: 118, color: C.medium },
+    { label: "Medical misinfo", value: 105, color: C.medium },
+    { label: "Hate", value: 96, color: C.critical },
+    { label: "Violence threat", value: 88, color: C.critical },
+    { label: "Self harm", value: 84, color: C.critical },
+    { label: "Harassment", value: 78, color: C.high },
+    { label: "Sexual content", value: 72, color: C.high },
+    { label: "Spam", value: 26, color: C.low },
+    { label: "Profanity", value: 22, color: C.low }
+  ], {
+    refs: [{ value: 47, label: "mean 47 s" }],
+    unit: " s", aria: "Median handling time in seconds by category."
+  });
+
+  scatter("fig-scatter", [
+    { label: "Political persuasion", x: 30.5, y: 0.0252, sev: "medium" },
+    { label: "Medical misinfo", x: 34.3, y: 0.0223, sev: "medium" },
+    { label: "Hate", x: 37.5, y: 0.0202, sev: "critical" },
+    { label: "Violence threat", x: 40.9, y: 0.0179, sev: "critical" },
+    { label: "Self harm", x: 42.9, y: 0.0169, sev: "critical" },
+    { label: "Harassment", x: 46.2, y: 0.0159, sev: "high" },
+    { label: "Sexual content", x: 50.0, y: 0.0146, sev: "high" },
+    { label: "Spam", x: 138.5, y: 0.0051, sev: "low" },
+    { label: "Profanity", x: 163.6, y: 0.0044, sev: "low" }
+  ], { aria: "Efficiency frontier: throughput against cost per correct decision." });
+
+  barV("fig-alpha", [
+    { label: "Spam", value: 0.86, color: C.accent },
+    { label: "Profanity", value: 0.81, color: C.accent },
+    { label: "Self harm", value: 0.74, color: C.medium },
+    { label: "Violence threat", value: 0.72, color: C.medium },
+    { label: "Sexual content", value: 0.69, color: C.medium },
+    { label: "Harassment", value: 0.68, color: C.medium },
+    { label: "Hate", value: 0.58, color: C.critical },
+    { label: "Medical misinfo", value: 0.52, color: C.critical },
+    { label: "Political persuasion", value: 0.47, color: C.critical }
+  ], {
+    max: 1,
+    refs: [{ value: 0.67, label: "tentative 0.67" }, { value: 0.80, label: "definitive 0.80" }],
+    aria: "Krippendorff's alpha by category against two benchmarks."
+  });
+
+  barH("fig-swe", [
+    { label: "Hate", value: 148, color: C.critical },
+    { label: "Medical misinfo", value: 96, color: C.medium },
+    { label: "Political persuasion", value: 71, color: C.medium },
+    { label: "Harassment", value: 43, color: C.high },
+    { label: "Sexual content", value: 22, color: C.high },
+    { label: "Violence threat", value: 18, color: C.critical },
+    { label: "Self harm", value: 9, color: C.critical },
+    { label: "Profanity", value: 3, color: C.low },
+    { label: "Spam", value: 2, color: C.low }
+  ], { decimals: 0, aria: "Severity weighted error by category, descending." });
+
+  lineChart("fig-missed", [8.2,7.9,7.4,7.6,6.8,6.5,6.9,6.4,6.6,6.1], weeks, {
+    min: 5, max: 9, target: 6, targetLabel: "target 6%",
+    unit: "%", aria: "Weekly missed severe rate against a 6 percent target."
+  });
+
+  barH("fig-purity", [
+    { label: "C09", value: 0.38, color: C.critical },
+    { label: "C04", value: 0.41, color: C.critical },
+    { label: "C12", value: 0.44, color: C.critical },
+    { label: "C17", value: 0.46, color: C.critical },
+    { label: "C21", value: 0.51, color: C.critical },
+    { label: "C26", value: 0.54, color: C.critical },
+    { label: "C31", value: 0.59, color: C.critical },
+    { label: "C02", value: 0.63, color: C.accent },
+    { label: "C18", value: 0.68, color: C.accent },
+    { label: "C27", value: 0.72, color: C.accent }
+  ], {
+    max: 0.9, decimals: 2, threshold: 0.60, thresholdLabel: "0.60",
+    aria: "Purity of the ten weakest clusters, ascending."
+  });
+
+  /* ---------- tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function select(index, focus) {
+    tabs.forEach(function (t, i) {
+      t.setAttribute("aria-selected", i === index ? "true" : "false");
+      t.tabIndex = i === index ? 0 : -1;
+    });
+    panels.forEach(function (p, i) {
+      if (i === index) {
+        p.hidden = false;
+        if (!reduce) {
+          p.classList.add("fade");
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { p.classList.remove("fade"); });
+          });
+        }
+      } else {
+        p.hidden = true;
+      }
+    });
+    if (focus) tabs[index].focus();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.tabIndex = i === 0 ? 0 : -1;
+    tab.addEventListener("click", function () { select(i, false); });
+    tab.addEventListener("keydown", function (e) {
+      var next = null;
+      if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+      if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === "Home") next = 0;
+      if (e.key === "End") next = tabs.length - 1;
+      if (next !== null) { e.preventDefault(); select(next, true); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+﻿category,median_handling_seconds,severity
+Political persuasion,118,medium
+Medical misinformation,105,medium
+Hate,96,critical
+Violence threat,88,critical
+Self harm,84,critical
+Harassment,78,high
+Sexual content,72,high
+Spam,26,low
+Profanity,22,low

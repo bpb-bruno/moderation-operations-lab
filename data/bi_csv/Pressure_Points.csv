@@ -1,0 +1,6 @@
+﻿category,severity,escalation_rate_pct,disagreement_rate_pct
+Hate,critical,14.2,11.9
+Political persuasion,medium,13.5,12.4
+Medical misinformation,medium,12.8,11.6
+Self harm,critical,10.4,9.1
+Violence threat,critical,9.6,8.4

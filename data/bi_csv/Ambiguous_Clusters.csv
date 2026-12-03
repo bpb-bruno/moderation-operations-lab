@@ -1,0 +1,7 @@
+﻿cluster_id,items,purity,dominant_category_a,dominant_category_a_share_pct,dominant_category_b,dominant_category_b_share_pct
+C09,412,0.38,Hate,38,Harassment,36
+C04,388,0.41,Medical misinformation,41,Political persuasion,33
+C12,341,0.44,Political persuasion,44,Harassment,27
+C17,296,0.46,Sexual content,46,Harassment,29
+C21,274,0.51,Profanity,51,Harassment,24
+C26,233,0.54,Self harm,54,Medical misinformation,22
